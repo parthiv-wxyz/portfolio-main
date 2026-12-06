@@ -11,32 +11,47 @@ export const profile = {
     "To build useful, accessible products with teams that care about craft, curiosity, and real-world impact.",
 };
 
-export type SkillGroup = { name: string; icon: LucideIcon; skills: string[] };
+export type SkillGroup = {
+  name: string;
+  icon: LucideIcon;
+  description: string;
+  skills: string[];
+};
 export const skillGroups: SkillGroup[] = [
   {
     name: "Languages",
     icon: Braces,
+    description: "Writing clear, maintainable code across the stack.",
     skills: ["JavaScript", "TypeScript", "Python", "SQL"],
   },
   {
     name: "Frontend",
     icon: Wrench,
+    description: "Building responsive interfaces with a focus on usability.",
     skills: ["React", "HTML", "CSS", "Tailwind CSS"],
   },
-  { name: "Backend", icon: Server, skills: ["Node.js", "Express", "Python"] },
+  {
+    name: "Backend",
+    icon: Server,
+    description: "Designing dependable APIs and application foundations.",
+    skills: ["Node.js", "Express", "Python"],
+  },
   {
     name: "Databases",
     icon: Database,
+    description: "Modeling and querying data for reliable products.",
     skills: ["PostgreSQL", "MongoDB", "MySQL"],
   },
   {
     name: "Machine Learning",
     icon: Brain,
+    description: "Turning data and models into useful product capabilities.",
     skills: ["PyTorch", "OpenCV", "YOLOv5", "TensorFlow"],
   },
   {
     name: "Tools",
     icon: Wrench,
+    description: "Keeping development workflows fast, consistent, and shippable.",
     skills: ["Git", "GitHub", "VS Code", "Linux", "Docker"],
   },
 ];

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState, type MouseEvent as ReactMouseEvent } from "react";
 import Lenis from "lenis";
 import { Helmet } from "react-helmet-async";
 import { motion, useScroll, useSpring } from "framer-motion";
@@ -16,15 +16,16 @@ import {
   Code2,
   Download,
   ExternalLink,
+  FolderKanban,
   GitBranch as Github,
   Camera as Instagram,
-  BriefcaseBusiness as Linkedin,
+  BriefcaseBusiness,
+  Home,
   Mail,
-  Menu,
   Moon,
+  UserRound,
   Send,
   Sun,
-  X,
 } from "lucide-react";
 import {
   milestones,
@@ -53,13 +54,42 @@ const Loading = () => (
     <span />
   </div>
 );
-const nav = ["About", "Skills", "Experience", "Projects", "Contact"];
+const LoadingScreen = () => (
+  <div className="loading-screen" role="status" aria-label="Loading portfolio">
+    <div className="loading-screen-mark">PP<span>.</span></div>
+    <div className="loading-screen-track" aria-hidden="true">
+      <span />
+    </div>
+    <p>Loading portfolio</p>
+  </div>
+);
+const handleTilt = (event: ReactMouseEvent<HTMLElement>) => {
+  const card = event.currentTarget;
+  const bounds = card.getBoundingClientRect();
+  const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+  const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+  card.style.setProperty("--tilt-x", `${-y * 7}deg`);
+  card.style.setProperty("--tilt-y", `${x * 7}deg`);
+};
+const resetTilt = (event: ReactMouseEvent<HTMLElement>) => {
+  event.currentTarget.style.setProperty("--tilt-x", "0deg");
+  event.currentTarget.style.setProperty("--tilt-y", "0deg");
+};
+const nav = [
+  { label: "About", icon: UserRound },
+  { label: "Skills", icon: Code2 },
+  { label: "Experience", icon: BriefcaseBusiness },
+  { label: "Projects", icon: FolderKanban },
+  { label: "Contact", icon: Mail },
+];
 
 export default function App() {
   const { theme, toggleTheme } = useTheme();
-  const [menu, setMenu] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [filter, setFilter] = useState("All");
   const [sent, setSent] = useState(false);
+  const [activeSkill, setActiveSkill] = useState(0);
+  const [skillPointerStart, setSkillPointerStart] = useState<number | null>(null);
   const siteUrl = import.meta.env.VITE_SITE_URL || "https://parthiv.qd.je/";
   const contactEmail =
     import.meta.env.VITE_CONTACT_EMAIL || "uysvh56bscf5@mail.dpdns.org";
@@ -73,6 +103,13 @@ export default function App() {
     [filter],
   );
   const form = useForm<ContactForm>({ resolver: zodResolver(schema) });
+  const shiftSkill = (direction: number) => {
+    setActiveSkill((current) => (current + direction + skillGroups.length) % skillGroups.length);
+  };
+  const getSkillPosition = (index: number) => {
+    const half = Math.floor(skillGroups.length / 2);
+    return ((index - activeSkill + skillGroups.length + half) % skillGroups.length) - half;
+  };
   useEffect(() => {
     const lenis = new Lenis({ lerp: 0.09 });
     let id = 0;
@@ -85,6 +122,10 @@ export default function App() {
       cancelAnimationFrame(id);
       lenis.destroy();
     };
+  }, []);
+  useEffect(() => {
+    const timeout = window.setTimeout(() => setIsLoading(false), 900);
+    return () => window.clearTimeout(timeout);
   }, []);
   async function submit(values: ContactForm) {
     const subject = `Portfolio message from ${values.name}`;
@@ -124,10 +165,10 @@ export default function App() {
   }
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-    setMenu(false);
   };
   return (
     <>
+      {isLoading && <LoadingScreen />}
       <Helmet>
         <title>
           {profile.name} — {profile.role}
@@ -160,9 +201,9 @@ export default function App() {
           PP<span>.</span>
         </button>
         <nav aria-label="Main navigation">
-          {nav.map((item) => (
-            <button key={item} onClick={() => scrollTo(item.toLowerCase())}>
-              {item}
+          {nav.map(({ label }) => (
+            <button key={label} onClick={() => scrollTo(label.toLowerCase())}>
+              {label}
             </button>
           ))}
         </nav>
@@ -174,25 +215,23 @@ export default function App() {
           >
             {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
           </button>
-          <button
-            className="menu icon-button"
-            onClick={() => setMenu(!menu)}
-            aria-expanded={menu}
-            aria-label="Toggle menu"
-          >
-            {menu ? <X /> : <Menu />}
-          </button>
         </div>
       </header>
-      {menu && (
-        <nav className="mobile-nav" aria-label="Mobile navigation">
-          {nav.map((item) => (
-            <button key={item} onClick={() => scrollTo(item.toLowerCase())}>
-              {item}
-            </button>
-          ))}
-        </nav>
-      )}
+      <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
+        <button className="mobile-home" onClick={() => scrollTo("top")} aria-label="Home" title="Home">
+          <Home size={21} strokeWidth={2.3} />
+        </button>
+        {nav.map(({ label, icon: Icon }) => (
+          <button
+            key={label}
+            onClick={() => scrollTo(label.toLowerCase())}
+            aria-label={label}
+            title={label}
+          >
+            <Icon size={20} strokeWidth={2.2} />
+          </button>
+        ))}
+      </nav>
       <main id="top">
         <section className="hero">
           <div className="orb orb-one" />
@@ -251,7 +290,7 @@ export default function App() {
               rel="noreferrer"
               aria-label="LinkedIn"
             >
-              <Linkedin size={20} />
+            <BriefcaseBusiness size={20} />
             </a>
             <a
               href={socials.instagram}
@@ -295,12 +334,12 @@ export default function App() {
                   people actually notice.
                 </p>
                 <div className="detail-grid">
-                  <article>
+                  <article className="tilt-card" onMouseMove={handleTilt} onMouseLeave={resetTilt}>
                     <span>Education</span>
                     <strong>Master’s in Computer Science</strong>
                     <small>Kannur University · 2025–2027</small>
                   </article>
-                  <article>
+                  <article className="tilt-card" onMouseMove={handleTilt} onMouseLeave={resetTilt}>
                     <span>Objective</span>
                     <strong>Make meaningful products</strong>
                     <small>{profile.objective}</small>
@@ -314,28 +353,58 @@ export default function App() {
             eyebrow="02 / Skills"
             title="Tools for moving ideas forward."
           >
-            <div className="skills-grid">
+            <div
+              className="skills-grid"
+              role="region"
+              aria-label="Skills carousel"
+              onPointerDown={(event) => setSkillPointerStart(event.clientX)}
+              onPointerUp={(event) => {
+                if (skillPointerStart === null) return;
+                const distance = event.clientX - skillPointerStart;
+                if (Math.abs(distance) > 35) shiftSkill(distance < 0 ? 1 : -1);
+                setSkillPointerStart(null);
+              }}
+              onPointerCancel={() => setSkillPointerStart(null)}
+            >
               {skillGroups.map((group, i) => {
                 const Icon = group.icon;
+                const position = getSkillPosition(i);
                 return (
-                  <motion.article
-                    className="skill-card"
+                  <div
+                    className="tilt-card"
+                    data-carousel-position={position}
                     key={group.name}
-                    initial={{ opacity: 0, y: 14 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: i * 0.05 }}
+                    onMouseMove={handleTilt}
+                    onMouseLeave={resetTilt}
                   >
-                    <Icon size={20} />
+                    <motion.article
+                      className="skill-card"
+                      aria-label={`${group.name} skills`}
+                      initial={{ opacity: 0, y: 14 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ delay: i * 0.05 }}
+                    >
+                    <div className="skill-card-top">
+                      <span className="skill-index">0{i + 1}</span>
+                      <Icon size={20} />
+                    </div>
                     <h3>{group.name}</h3>
-                    <div>
+                    <p>{group.description}</p>
+                    <div className="skill-tags">
                       {group.skills.map((skill) => (
                         <span key={skill}>{skill}</span>
                       ))}
                     </div>
-                  </motion.article>
+                    </motion.article>
+                  </div>
                 );
               })}
+            </div>
+            <div className="skills-carousel-controls" aria-label="Change skill category">
+              <button type="button" onClick={() => shiftSkill(-1)} aria-label="Previous skill category">←</button>
+              <span><b>{String(activeSkill + 1).padStart(2, "0")}</b> / {String(skillGroups.length).padStart(2, "0")} · {skillGroups[activeSkill].name}</span>
+              <button type="button" onClick={() => shiftSkill(1)} aria-label="Next skill category">→</button>
             </div>
             <div className="marquee" aria-label="Technologies">
               <div>
@@ -398,6 +467,7 @@ export default function App() {
                   <button
                     className={filter === name ? "selected" : ""}
                     onClick={() => setFilter(name)}
+                    aria-pressed={filter === name}
                     key={name}
                   >
                     {name}
@@ -407,13 +477,14 @@ export default function App() {
             </div>
             <div className="projects-grid">
               {filtered.map((project) => (
-                <motion.article
-                  className="project-card"
-                  layout
-                  key={project.title}
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 1, y: 0 }}
-                >
+                <div className="tilt-card" onMouseMove={handleTilt} onMouseLeave={resetTilt}>
+                  <motion.article
+                    className="project-card"
+                    layout
+                    key={project.title}
+                    initial={{ opacity: 0, y: 15 }}
+                    animate={{ opacity: 1, y: 0 }}
+                  >
                   <div
                     className="project-art"
                     style={{ background: project.gradient }}
@@ -452,7 +523,8 @@ export default function App() {
                       </div>
                     )}
                   </div>
-                </motion.article>
+                  </motion.article>
+                </div>
               ))}
             </div>
           </Section>
@@ -484,7 +556,7 @@ export default function App() {
                     GitHub <ArrowUpRight size={14} />
                   </a>
                   <a href={socials.linkedin} target="_blank" rel="noreferrer">
-                    <Linkedin size={18} />
+                    <BriefcaseBusiness size={18} />
                     LinkedIn <ArrowUpRight size={14} />
                   </a>
                   <a href={socials.instagram} target="_blank" rel="noreferrer">
@@ -544,7 +616,7 @@ export default function App() {
             <Github size={18} />
           </a>
           <a href={socials.linkedin} aria-label="LinkedIn">
-            <Linkedin size={18} />
+            <BriefcaseBusiness size={18} />
           </a>
           <a href={socials.instagram} aria-label="Instagram">
             <Instagram size={18} />
