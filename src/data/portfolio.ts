@@ -51,7 +51,8 @@ export const skillGroups: SkillGroup[] = [
   {
     name: "Tools",
     icon: Wrench,
-    description: "Keeping development workflows fast, consistent, and shippable.",
+    description:
+      "Keeping development workflows fast, consistent, and shippable.",
     skills: ["Git", "GitHub", "VS Code", "Linux", "Docker"],
   },
 ];
@@ -94,7 +95,11 @@ export const projects: Project[] = [
     description:
       "An audio forensics system that detects synthetic speech, voice clones, and spliced audio.",
     stack: ["Python", "PyTorch", "TensorFlow", "HuggingFace"],
-    features: ["Dual-model detection", "Tamper localization", "Gradio dashboard"],
+    features: [
+      "Dual-model detection",
+      "Tamper localization",
+      "Gradio dashboard",
+    ],
     github: "https://github.com/parthiv-wxyz/audiodetect",
     demo: "https://huggingface.co/spaces/iAmNewUserOkay/audio-deepfake-detector",
     gradient: "linear-gradient(135deg, #4d5bd5, #9b6cff)",
@@ -105,10 +110,34 @@ export const projects: Project[] = [
     description:
       "An enhanced YOLOv5 system for road hazards, traffic signs, vehicles, and pedestrians.",
     stack: ["Python", "PyTorch", "YOLOv5", "FastAPI", "React"],
-    features: ["Three detection models", "Small-object detection", "Interactive viewer"],
+    features: [
+      "Three detection models",
+      "Small-object detection",
+      "Interactive viewer",
+    ],
     github: "https://github.com/parthiv-wxyz/multi-road-object-detection",
     demo: "https://road-detect-seven.vercel.app/",
     gradient: "linear-gradient(135deg, #168d78, #5dd4b1)",
+  },
+  {
+    title: "Link Shortener",
+    category: "Web",
+    description:
+      "A serverless URL shortener that creates compact shareable links with atomic click tracking and secure redirects.",
+    stack: [
+      "React",
+      "TypeScript",
+      "Supabase PostgreSQL",
+      "Vercel",
+    ],
+    features: [
+      "Unique 6-character short links",
+      "Secure URL validation",
+      "Serverless redirect API",
+    ],
+    github: "https://github.com/parthiv-wxyz/link-shortener",
+    demo: "https://lkkt.vercel.app/",
+    gradient: "linear-gradient(135deg, #2563eb, #7c3aed)",
   },
 ];
 
